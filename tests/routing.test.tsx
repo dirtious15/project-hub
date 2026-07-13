@@ -36,17 +36,17 @@ afterEach(() => {
 });
 
 describe("application routing", () => {
-  it("renders a project name and its links after loading", async () => {
+  it("renders a project without inventing unavailable links", async () => {
     window.history.replaceState(null, "", "/projects/project-hub");
 
     render(<App />);
 
     expect(screen.getByRole("status")).toHaveTextContent(/loading/i);
     expect(await screen.findByRole("heading", { name: "Project Hub" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Repository" })).toHaveAttribute(
-      "href",
-      "https://github.com/",
-    );
+    expect(screen.queryByRole("link", { name: "Repository" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Project links" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders the not-found view for unknown routes", () => {

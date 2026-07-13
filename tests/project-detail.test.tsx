@@ -71,6 +71,20 @@ describe("ProjectDetailView", () => {
     );
     expect(screen.getByText("Index view")).toBeInTheDocument();
   });
+
+  it("omits the project links navigation when no links are supplied", () => {
+    render(
+      <ProjectDetailView
+        summary={summary}
+        detail={{ ...detail, links: [] }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("navigation", { name: "Project links" }),
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe("SmartLink", () => {

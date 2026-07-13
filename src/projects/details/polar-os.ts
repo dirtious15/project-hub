@@ -7,13 +7,7 @@ const detail: ProjectDetail = {
     "Its tools help crews turn event requirements into coordinated plans, layouts, and execution details.",
   ],
   media: [],
-  links: [
-    {
-      label: "Repository",
-      href: "https://github.com/",
-      kind: "repository",
-    },
-  ],
+  links: [],
 };
 
 export default detail;

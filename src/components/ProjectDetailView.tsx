@@ -38,13 +38,15 @@ export function ProjectDetailView({ summary, detail, onNavigate }: ProjectDetail
               </div>
             </div>
           </div>
-          <nav className="detail-actions" aria-label="Project links">
-            {detail.links.map((link) => (
-              <SmartLink key={`${link.kind}-${link.href}`} className={`action-link action-link--${link.kind}`} href={link.href}>
-                {link.label} <span aria-hidden="true">↗</span>
-              </SmartLink>
-            ))}
-          </nav>
+          {detail.links.length > 0 && (
+            <nav className="detail-actions" aria-label="Project links">
+              {detail.links.map((link) => (
+                <SmartLink key={`${link.kind}-${link.href}`} className={`action-link action-link--${link.kind}`} href={link.href}>
+                  {link.label} <span aria-hidden="true">↗</span>
+                </SmartLink>
+              ))}
+            </nav>
+          )}
           <p className="detail-summary">{summary.summary}</p>
         </header>
 

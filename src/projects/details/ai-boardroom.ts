@@ -7,13 +7,7 @@ const detail: ProjectDetail = {
     "It keeps roles, deliberation, governance, and handoffs visible throughout the decision process.",
   ],
   media: [],
-  links: [
-    {
-      label: "Repository",
-      href: "https://github.com/",
-      kind: "repository",
-    },
-  ],
+  links: [],
 };
 
 export default detail;

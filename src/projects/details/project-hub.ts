@@ -7,13 +7,7 @@ const detail: ProjectDetail = {
     "Each project keeps its own route, metadata, and launch links while remaining a peer in the shared registry.",
   ],
   media: [],
-  links: [
-    {
-      label: "Repository",
-      href: "https://github.com/",
-      kind: "repository",
-    },
-  ],
+  links: [],
 };
 
 export default detail;
