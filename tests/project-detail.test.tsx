@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectDetailView } from "../src/components/ProjectDetailView";
+import { SmartLink } from "../src/components/SmartLink";
 import type { ProjectDetail, ProjectSummary } from "../src/projects/types";
 
 const summary: ProjectSummary = {
@@ -69,5 +70,49 @@ describe("ProjectDetailView", () => {
       "/project-hub.png",
     );
     expect(screen.getByText("Index view")).toBeInTheDocument();
+  });
+});
+
+describe("SmartLink", () => {
+  afterEach(cleanup);
+
+  it("intercepts only unmodified primary clicks targeting the current context", () => {
+    const onNavigate = vi.fn();
+    render(
+      <>
+        <SmartLink href="#destination" onNavigate={onNavigate}>Current context</SmartLink>
+        <SmartLink href="#self" target="_self" onNavigate={onNavigate}>Explicit self</SmartLink>
+        <SmartLink href="#new-tab" target="_blank" onNavigate={onNavigate}>New tab</SmartLink>
+        <SmartLink href="#download" download="project.txt" onNavigate={onNavigate}>Download</SmartLink>
+      </>,
+    );
+
+    expect(fireEvent.click(screen.getByRole("link", { name: "Current context" }))).toBe(false);
+    expect(fireEvent.click(screen.getByRole("link", { name: "Explicit self" }))).toBe(false);
+    expect(onNavigate).toHaveBeenNthCalledWith(1, "#destination");
+    expect(onNavigate).toHaveBeenNthCalledWith(2, "#self");
+    onNavigate.mockClear();
+
+    const currentContext = screen.getByRole("link", { name: "Current context" });
+    expect(fireEvent.click(currentContext, { ctrlKey: true })).toBe(true);
+    expect(fireEvent.click(currentContext, { metaKey: true })).toBe(true);
+    expect(fireEvent.click(currentContext, { shiftKey: true })).toBe(true);
+    expect(fireEvent.click(currentContext, { altKey: true })).toBe(true);
+    expect(fireEvent.click(currentContext, { button: 1 })).toBe(true);
+    expect(fireEvent.click(screen.getByRole("link", { name: "New tab" }))).toBe(true);
+    expect(fireEvent.click(screen.getByRole("link", { name: "Download" }))).toBe(true);
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it("does not allow consumer props to weaken external-link safety", () => {
+    render(
+      <SmartLink href="https://example.com" target="_self" rel="opener" onNavigate={vi.fn()}>
+        External project
+      </SmartLink>,
+    );
+
+    const link = screen.getByRole("link", { name: "External project" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer noopener");
   });
 });
