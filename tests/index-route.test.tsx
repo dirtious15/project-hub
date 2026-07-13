@@ -15,6 +15,7 @@ describe("IndexRoute", () => {
     render(<IndexRoute />);
 
     expect(screen.getByRole("heading", { name: "Project Hub", level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText(/your work, clearly organized/i)).not.toBeInTheDocument();
     expect(screen.getByText("3 projects")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Project Hub" })).toHaveAttribute(
       "href",

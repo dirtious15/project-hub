@@ -44,7 +44,6 @@ export function IndexRoute({ onNavigate }: IndexRouteProps) {
       <AppHeader onNavigate={onNavigate} />
       <main className="page-shell index-page">
         <header className="index-intro">
-          <p className="eyebrow">Your work, clearly organized</p>
           <h1>Project Hub</h1>
           <p>All projects, one place.</p>
         </header>
