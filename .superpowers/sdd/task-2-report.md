@@ -39,3 +39,40 @@ Observed: exit code 0; TypeScript and Vite completed successfully. Vite emitted 
 - Accessibility check: loading uses `role="status"`; not-found uses a heading and index link.
 - Integration check: `App` passes `navigate` into `IndexRoute`, and `ProjectRoute` passes it into the shared `ProjectDetailView`.
 - No concerns found in the focused test and production-build scope.
+
+## Review finding fixes
+
+### RED
+
+Command:
+
+`npm test -- --run tests/routing.test.tsx`
+
+Observed: exit code 1 with three intentional regressions reproduced:
+
+- malformed percent encoding threw `URIError: URI malformed`;
+- the detail view received a `polar-os` summary with the prior `project-hub` detail;
+- a rejected detail import produced an unhandled rejection and remained on the loading view.
+
+### GREEN
+
+Command:
+
+`npm test -- --run tests/loaders.test.ts tests/routing.test.tsx`
+
+Observed: exit code 0; 2 files passed, 10 tests passed.
+
+Commands:
+
+`npm run typecheck`
+
+`npm run build`
+
+Observed: both exited 0. Vite retained separate lazy chunks for all three project detail modules and emitted the application CSS asset.
+
+### Fix self-review
+
+- Malformed encoded slugs now take the existing not-found path without throwing.
+- Detail state carries its source slug, so render-time state cannot pair an old detail with a new summary.
+- Effect cleanup continues to ignore completion from superseded loader promises.
+- Loader rejection now produces an accessible error with an explicit retry action; retry starts a new loading attempt and can recover.

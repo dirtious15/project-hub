@@ -5,6 +5,14 @@ import { navigate, useLocation } from "./useLocation";
 
 const projectPath = /^\/projects\/([^/]+)\/?$/;
 
+function decodeSlug(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+}
+
 export function App() {
   const location = useLocation();
   const pathname = new URL(location, window.location.origin).pathname;
@@ -13,7 +21,8 @@ export function App() {
 
   const projectMatch = projectPath.exec(pathname);
   if (projectMatch !== null) {
-    return <ProjectRoute slug={decodeURIComponent(projectMatch[1])} />;
+    const slug = decodeSlug(projectMatch[1]);
+    return slug === undefined ? <NotFoundRoute /> : <ProjectRoute slug={slug} />;
   }
 
   return <NotFoundRoute />;
