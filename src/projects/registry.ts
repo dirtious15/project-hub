@@ -42,7 +42,20 @@ function assertNonEmpty(value: string, field: string, slug: string): void {
   }
 }
 
-function validateSummaries(records: readonly ProjectSummary[]): void {
+function isCanonicalIsoTimestamp(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) {
+    return false;
+  }
+
+  const timestamp = Date.parse(value);
+  const canonicalValue = value.includes(".") ? value : value.replace("Z", ".000Z");
+
+  return !Number.isNaN(timestamp) && new Date(timestamp).toISOString() === canonicalValue;
+}
+
+export function validateProjectSummaries(
+  records: readonly ProjectSummary[],
+): void {
   const slugs = new Set<string>();
 
   for (const record of records) {
@@ -65,18 +78,13 @@ function validateSummaries(records: readonly ProjectSummary[]): void {
     ) {
       throw new Error(`Project ${record.slug} must have non-empty tags`);
     }
-    if (
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(
-        record.updatedAt,
-      ) ||
-      Number.isNaN(Date.parse(record.updatedAt))
-    ) {
+    if (!isCanonicalIsoTimestamp(record.updatedAt)) {
       throw new Error(`Project ${record.slug} has an invalid ISO date`);
     }
   }
 }
 
-validateSummaries(summaryRecords);
+validateProjectSummaries(summaryRecords);
 
 function freezeSummary(record: ProjectSummary): Readonly<ProjectSummary> {
   return Object.freeze({ ...record, tags: Object.freeze([...record.tags]) });

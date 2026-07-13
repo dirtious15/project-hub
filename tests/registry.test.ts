@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import * as registry from "../src/projects/registry";
 import {
   getProjectSummary,
   projectStatuses,
@@ -52,6 +53,25 @@ describe("project registry", () => {
   it("returns the matching summary by slug", () => {
     expect(getProjectSummary("project-hub")?.name).toBe("Project Hub");
     expect(getProjectSummary("missing-project")).toBeUndefined();
+  });
+
+  it("rejects calendar-impossible ISO timestamps", () => {
+    const validateProjectSummaries = Reflect.get(
+      registry,
+      "validateProjectSummaries",
+    ) as unknown;
+
+    expect(validateProjectSummaries).toBeTypeOf("function");
+    if (typeof validateProjectSummaries !== "function") return;
+
+    expect(() =>
+      validateProjectSummaries([
+        {
+          ...projects[0],
+          updatedAt: "2026-02-31T00:00:00.000Z",
+        },
+      ]),
+    ).toThrow("invalid ISO date");
   });
 
   it("exposes frozen records and arrays without sharing query result arrays", () => {
