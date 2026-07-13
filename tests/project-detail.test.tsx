@@ -115,4 +115,16 @@ describe("SmartLink", () => {
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer noopener");
   });
+
+  it("treats protocol-relative URLs as safe external links", () => {
+    render(
+      <SmartLink href="//example.com/project" target="_self" rel="opener" onNavigate={vi.fn()}>
+        Protocol-relative project
+      </SmartLink>,
+    );
+
+    const link = screen.getByRole("link", { name: "Protocol-relative project" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer noopener");
+  });
 });

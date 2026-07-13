@@ -15,7 +15,7 @@ export function SmartLink({
   download,
   ...props
 }: SmartLinkProps) {
-  const isExternal = /^https?:\/\//i.test(href);
+  const isExternal = href.startsWith("//") || /^https?:\/\//i.test(href);
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>): void {
     onClick?.(event);
