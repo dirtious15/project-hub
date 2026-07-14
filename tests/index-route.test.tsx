@@ -16,12 +16,12 @@ describe("IndexRoute", () => {
 
     expect(screen.getByRole("heading", { name: "Project Hub", level: 1 })).toBeInTheDocument();
     expect(screen.queryByText(/your work, clearly organized/i)).not.toBeInTheDocument();
-    expect(screen.getByText("3 projects")).toBeInTheDocument();
+    expect(screen.getByText("11 projects")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Project Hub" })).toHaveAttribute(
       "href",
       "/projects/project-hub",
     );
-    expect(screen.getByRole("link", { name: "Polar OS" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Polar OS — Stage Planner" })).toHaveAttribute(
       "href",
       "/projects/polar-os",
     );
@@ -29,6 +29,14 @@ describe("IndexRoute", () => {
       "href",
       "/projects/ai-boardroom",
     );
+    expect(
+      new Set(
+        screen
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href"))
+          .filter((href) => href?.startsWith("/projects/")),
+      ).size,
+    ).toBe(11);
   });
 
   it("narrows projects by search and restores them when cleared", () => {
@@ -38,13 +46,13 @@ describe("IndexRoute", () => {
     fireEvent.change(search, { target: { value: "production" } });
 
     expect(screen.getByText("1 project")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Polar OS" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Polar OS — Stage Planner" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Project Hub" })).not.toBeInTheDocument();
     expect(window.location.search).toBe("?search=production");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
 
-    expect(screen.getByText("3 projects")).toBeInTheDocument();
+    expect(screen.getByText("11 projects")).toBeInTheDocument();
     expect(search).toHaveValue("");
     expect(window.location.search).toBe("");
   });

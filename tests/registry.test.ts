@@ -9,6 +9,20 @@ import {
   queryProjects,
 } from "../src/projects/registry";
 
+const intendedSlugs = [
+  "affiliate-skills",
+  "ai-boardroom",
+  "ai-management-team",
+  "braille-token-gateway",
+  "d3rti-hive",
+  "d3rti-umbrella-fx",
+  "mora-door-v2",
+  "phase6-multi-llm",
+  "polar-os",
+  "project-hub",
+  "tradingview-moonbase",
+] as const;
+
 describe("project registry", () => {
   it("contains unique slugs", () => {
     const slugs = projects.map(({ slug }) => slug);
@@ -16,17 +30,38 @@ describe("project registry", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
+  it("contains the complete first-party project catalog", () => {
+    expect(projects.map(({ slug }) => slug).sort()).toEqual(intendedSlugs);
+  });
+
+  it("maps every slug to a unique canonical detail route", () => {
+    const routes = projects.map(({ slug }) => `/projects/${slug}`);
+
+    expect(new Set(routes).size).toBe(intendedSlugs.length);
+    expect(
+      routes.every((route) =>
+        /^\/projects\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route),
+      ),
+    ).toBe(true);
+  });
+
   it("uses alphabetical name ordering by default", () => {
     expect(projects.map(({ name }) => name)).toEqual([
+      "3-Way AI Management Team",
+      "Affiliate Skills",
       "AI Boardroom",
-      "Polar OS",
+      "Braille Token Gateway",
+      "D3RTI Hive",
+      "d3rti Umbrella FX",
+      "Mora Door v2",
+      "Phase 6 — Multi-LLM Orchestration",
+      "Polar OS — Stage Planner",
       "Project Hub",
+      "TradingView - MoonBase",
     ]);
-    expect(queryProjects({}).map(({ name }) => name)).toEqual([
-      "AI Boardroom",
-      "Polar OS",
-      "Project Hub",
-    ]);
+    expect(queryProjects({}).map(({ name }) => name)).toEqual(
+      projects.map(({ name }) => name),
+    );
   });
 
   it.each([
@@ -87,6 +122,6 @@ describe("project registry", () => {
     expect(Object.isFrozen(projectStatuses)).toBe(true);
     expect(Object.isFrozen(projectTags)).toBe(true);
     expect(() => (first as unknown[]).pop()).toThrow(TypeError);
-    expect(projects).toHaveLength(3);
+    expect(projects).toHaveLength(11);
   });
 });

@@ -12,7 +12,7 @@ test("filters projects by search text", async ({ page }) => {
 
   await page.getByRole("searchbox").fill("Polar");
 
-  await expect(page.getByRole("link", { name: "Polar OS" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Polar OS — Stage Planner" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Project Hub", exact: true })).toBeHidden();
 });
 
@@ -66,7 +66,7 @@ test("combines status and tag filters", async ({ page }) => {
 
   await expect(page.getByRole("link", { name: "AI Boardroom" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Project Hub", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Polar OS" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Polar OS — Stage Planner" })).toHaveCount(0);
   await expect(page).toHaveURL(/status=active/);
   await expect(page).toHaveURL(/tag=governance/);
 });

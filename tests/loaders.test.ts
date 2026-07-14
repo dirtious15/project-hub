@@ -23,4 +23,35 @@ describe("project detail loaders", () => {
       projects.map(({ slug }) => slug),
     );
   });
+
+  it("exposes only verified, normalized first-party repository links", async () => {
+    const expectedRepositories: Readonly<Record<string, string>> = {
+      "affiliate-skills": "https://github.com/dirtious15/affiliate-skills",
+      "braille-token-gateway": "https://github.com/dirtious15/braille-token-gateway",
+      "d3rti-umbrella-fx": "https://github.com/dirtious15/d3rti-umbrella-fx",
+      "mora-door-v2": "https://github.com/dirtious15/mora-door-v2",
+      "polar-os": "https://github.com/dirtious15/polar-os",
+    };
+
+    for (const { slug } of projects) {
+      const detail = await loadProjectDetail(slug);
+      const links = detail?.links ?? [];
+      const expectedRepository = expectedRepositories[slug];
+
+      if (expectedRepository === undefined) {
+        expect(links, `${slug} should not invent links`).toEqual([]);
+        continue;
+      }
+
+      expect(links, `${slug} should expose its verified origin`).toEqual([
+        {
+          label: "Repository",
+          href: expectedRepository,
+          kind: "repository",
+        },
+      ]);
+      expect(expectedRepository).not.toMatch(/\.git$/);
+      expect(expectedRepository).not.toMatch(/^file:/);
+    }
+  });
 });
