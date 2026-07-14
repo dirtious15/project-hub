@@ -27,3 +27,5 @@ Add one validated summary to `src/projects/registry.ts`, create its matching det
 ## Static-host direct-URL fallback
 
 Client-side routes need the static host to serve `index.html` when a requested file is absent. `public/_redirects` supplies `/* /index.html 200` for compatible hosts and is copied into the production build. On other hosts, configure an equivalent rewrite so `/projects/:slug` can be loaded directly without a server-side 404.
+
+`vercel.json` provides the equivalent project-route rewrite for Vercel production deployments.
