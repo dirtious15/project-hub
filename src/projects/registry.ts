@@ -17,6 +17,7 @@ const summaryRecords: readonly ProjectSummary[] = [
     status: "active",
     tags: ["react", "typescript", "vite", "catalog"],
     updatedAt: "2026-07-13T05:37:58.000Z",
+    featuredRank: 1,
   },
   {
     slug: "polar-os",
@@ -25,6 +26,7 @@ const summaryRecords: readonly ProjectSummary[] = [
     status: "building",
     tags: ["react", "typescript", "three.js", "operations", "planning", "production"],
     updatedAt: "2026-07-10T04:41:32.000Z",
+    featuredRank: 2,
   },
   {
     slug: "ai-boardroom",
@@ -33,6 +35,7 @@ const summaryRecords: readonly ProjectSummary[] = [
     status: "active",
     tags: ["react", "typescript", "vite", "ai", "governance"],
     updatedAt: "2026-06-18T03:07:48.963Z",
+    featuredRank: 3,
   },
   {
     slug: "ai-management-team",
@@ -121,6 +124,7 @@ export function validateProjectSummaries(
   records: readonly ProjectSummary[],
 ): void {
   const slugs = new Set<string>();
+  const featuredRanks = new Set<number>();
 
   for (const record of records) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug)) {
@@ -144,6 +148,15 @@ export function validateProjectSummaries(
     }
     if (!isCanonicalIsoTimestamp(record.updatedAt)) {
       throw new Error(`Project ${record.slug} has an invalid ISO date`);
+    }
+    if (record.featuredRank !== undefined) {
+      if (!Number.isInteger(record.featuredRank) || record.featuredRank <= 0) {
+        throw new Error(`Project ${record.slug} has an invalid featured rank`);
+      }
+      if (featuredRanks.has(record.featuredRank)) {
+        throw new Error(`Duplicate featured rank: ${record.featuredRank}`);
+      }
+      featuredRanks.add(record.featuredRank);
     }
   }
 }
@@ -189,7 +202,7 @@ export function queryProjects({
   const normalizedTag = tag?.trim().toLocaleLowerCase();
 
   const matches = projects.filter((project) => {
-    const searchable = [project.name, project.summary, ...project.tags]
+    const searchable = [project.name, project.summary, project.status, ...project.tags]
       .join(" ")
       .toLocaleLowerCase();
     const hasSearch =

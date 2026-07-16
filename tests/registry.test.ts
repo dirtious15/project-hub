@@ -68,6 +68,7 @@ describe("project registry", () => {
     ["name", "pRoJeCt HuB", ["project-hub"]],
     ["summary", "PrOdUcTiOn WoRkFlOw", ["polar-os"]],
     ["tag", "GoVeRnAnCe", ["ai-boardroom"]],
+    ["status", "BuIlDiNg", ["ai-management-team", "d3rti-hive", "d3rti-umbrella-fx", "polar-os", "tradingview-moonbase"]],
   ])("searches case-insensitively by %s", (_field, search, expected) => {
     expect(queryProjects({ search }).map(({ slug }) => slug)).toEqual(expected);
   });
@@ -88,6 +89,50 @@ describe("project registry", () => {
   it("returns the matching summary by slug", () => {
     expect(getProjectSummary("project-hub")?.name).toBe("Project Hub");
     expect(getProjectSummary("missing-project")).toBeUndefined();
+  });
+
+  it("defines a deterministic featured project order in registry metadata", () => {
+    expect(
+      projects
+        .filter(({ featuredRank }) => featuredRank !== undefined)
+        .sort((left, right) => left.featuredRank! - right.featuredRank!)
+        .map(({ slug, featuredRank }) => [featuredRank, slug]),
+    ).toEqual([
+      [1, "project-hub"],
+      [2, "polar-os"],
+      [3, "ai-boardroom"],
+    ]);
+  });
+
+  it("rejects duplicate featured ranks", () => {
+    const validateProjectSummaries = Reflect.get(
+      registry,
+      "validateProjectSummaries",
+    ) as unknown;
+
+    expect(validateProjectSummaries).toBeTypeOf("function");
+    if (typeof validateProjectSummaries !== "function") return;
+
+    expect(() =>
+      validateProjectSummaries([
+        { ...projects[0], featuredRank: 1 },
+        { ...projects[1], featuredRank: 1 },
+      ]),
+    ).toThrow("Duplicate featured rank: 1");
+  });
+
+  it.each([0, -1])("rejects a non-positive featured rank of %s", (featuredRank) => {
+    const validateProjectSummaries = Reflect.get(
+      registry,
+      "validateProjectSummaries",
+    ) as unknown;
+
+    expect(validateProjectSummaries).toBeTypeOf("function");
+    if (typeof validateProjectSummaries !== "function") return;
+
+    expect(() =>
+      validateProjectSummaries([{ ...projects[0], featuredRank }]),
+    ).toThrow("invalid featured rank");
   });
 
   it("rejects calendar-impossible ISO timestamps", () => {

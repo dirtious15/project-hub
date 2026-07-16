@@ -4,7 +4,8 @@ test("loads the project index", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Project Hub", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Project Hub", exact: true })).toBeVisible();
+  const explorer = page.getByRole("navigation", { name: "Project explorer" });
+  await expect(explorer.getByRole("link", { name: "Project Hub", exact: true })).toBeVisible();
 });
 
 test("filters projects by search text", async ({ page }) => {
@@ -12,14 +13,18 @@ test("filters projects by search text", async ({ page }) => {
 
   await page.getByRole("searchbox").fill("Polar");
 
-  await expect(page.getByRole("link", { name: "Polar OS — Stage Planner" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Project Hub", exact: true })).toBeHidden();
+  const explorer = page.getByRole("navigation", { name: "Project explorer" });
+  await expect(explorer.getByRole("link", { name: "Polar OS — Stage Planner", exact: true })).toBeVisible();
+  await expect(explorer.getByRole("link", { name: "Project Hub", exact: true })).toHaveCount(0);
 });
 
 test("opens a project detail and navigates back", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("link", { name: "Project Hub", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Project explorer" })
+    .getByRole("link", { name: "Project Hub", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/projects\/project-hub$/);
   await expect(page.getByRole("heading", { name: "Project Hub", level: 1 })).toBeVisible();
 
@@ -64,16 +69,20 @@ test("combines status and tag filters", async ({ page }) => {
   await page.getByRole("combobox", { name: "Status" }).selectOption("active");
   await page.getByRole("combobox", { name: "Tag" }).selectOption("governance");
 
-  await expect(page.getByRole("link", { name: "AI Boardroom" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Project Hub", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Polar OS — Stage Planner" })).toHaveCount(0);
+  const explorer = page.getByRole("navigation", { name: "Project explorer" });
+  await expect(explorer.getByRole("link", { name: "AI Boardroom", exact: true })).toBeVisible();
+  await expect(explorer.getByRole("link", { name: "Project Hub", exact: true })).toHaveCount(0);
+  await expect(explorer.getByRole("link", { name: "Polar OS — Stage Planner", exact: true })).toHaveCount(0);
   await expect(page).toHaveURL(/status=active/);
   await expect(page).toHaveURL(/tag=governance/);
 });
 
 test("supports browser back and forward navigation", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Project Hub", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Project explorer" })
+    .getByRole("link", { name: "Project Hub", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/projects\/project-hub$/);
 
   await page.goBack();
@@ -90,6 +99,7 @@ test("shows a visible keyboard focus indicator", async ({ page }) => {
 
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
 
   const search = page.getByRole("searchbox", { name: "Search projects" });
   await expect(search).toBeFocused();
@@ -99,6 +109,25 @@ test("shows a visible keyboard focus indicator", async ({ page }) => {
   });
   expect(focusStyle.outlineStyle).not.toBe("none");
   expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(2);
+});
+
+test("opens the command palette and switches from Explorer to Table", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("tab", { name: "Explorer" })).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Control+k");
+
+  const dialog = page.getByRole("dialog", { name: "Find a project" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("searchbox", { name: "Search all projects" })).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open command palette" })).toBeFocused();
+
+  await page.getByRole("tab", { name: "Table" }).click();
+  await expect(page.getByRole("tab", { name: "Table" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("table", { name: "Projects" })).toBeVisible();
 });
 
 test("serves the project favicon without a failed request", async ({ page }) => {

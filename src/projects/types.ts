@@ -7,6 +7,7 @@ export interface ProjectSummary {
   readonly status: ProjectStatus;
   readonly tags: readonly string[];
   readonly updatedAt: string;
+  readonly featuredRank?: number;
   readonly thumbnail?: string;
 }
 
