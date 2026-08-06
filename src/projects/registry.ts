@@ -70,6 +70,15 @@ const summaryRecords: readonly ProjectSummary[] = [
     updatedAt: "2026-07-06T22:23:31.000Z",
   },
   {
+    slug: "moneyprinter-v2",
+    name: "MoneyPrinter V2",
+    summary:
+      "A local automation toolkit for YouTube Shorts, Twitter, affiliate campaigns, and outreach.",
+    status: "active",
+    tags: ["python", "automation", "youtube", "twitter", "ollama"],
+    updatedAt: "2026-06-14T08:36:15.000Z",
+  },
+  {
     slug: "tradingview-moonbase",
     name: "TradingView - MoonBase",
     summary: "A desktop market widget and cloud-worker monorepo with shared services.",

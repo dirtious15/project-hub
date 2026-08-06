@@ -16,6 +16,7 @@ const intendedSlugs = [
   "braille-token-gateway",
   "d3rti-hive",
   "d3rti-umbrella-fx",
+  "moneyprinter-v2",
   "mora-door-v2",
   "phase6-multi-llm",
   "polar-os",
@@ -30,7 +31,7 @@ describe("project registry", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it("contains the complete first-party project catalog", () => {
+  it("contains the complete project catalog", () => {
     expect(projects.map(({ slug }) => slug).sort()).toEqual(intendedSlugs);
   });
 
@@ -53,6 +54,7 @@ describe("project registry", () => {
       "Braille Token Gateway",
       "D3RTI Hive",
       "d3rti Umbrella FX",
+      "MoneyPrinter V2",
       "Mora Door v2",
       "Phase 6 — Multi-LLM Orchestration",
       "Polar OS — Stage Planner",
@@ -167,6 +169,6 @@ describe("project registry", () => {
     expect(Object.isFrozen(projectStatuses)).toBe(true);
     expect(Object.isFrozen(projectTags)).toBe(true);
     expect(() => (first as unknown[]).pop()).toThrow(TypeError);
-    expect(projects).toHaveLength(11);
+    expect(projects).toHaveLength(12);
   });
 });

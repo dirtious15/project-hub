@@ -10,6 +10,7 @@ const detailLoaders: Readonly<Record<string, ProjectDetailLoader>> = {
   "d3rti-hive": () => import("./details/d3rti-hive"),
   "d3rti-umbrella-fx": () => import("./details/d3rti-umbrella-fx"),
   "mora-door-v2": () => import("./details/mora-door-v2"),
+  "moneyprinter-v2": () => import("./details/moneyprinter-v2"),
   "phase6-multi-llm": () => import("./details/phase6-multi-llm"),
   "polar-os": () => import("./details/polar-os"),
   "project-hub": () => import("./details/project-hub"),

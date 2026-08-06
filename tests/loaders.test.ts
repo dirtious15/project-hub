@@ -24,12 +24,13 @@ describe("project detail loaders", () => {
     );
   });
 
-  it("exposes only verified, normalized first-party repository links", async () => {
+  it("exposes only verified, normalized repository links", async () => {
     const expectedRepositories: Readonly<Record<string, string>> = {
       "affiliate-skills": "https://github.com/dirtious15/affiliate-skills",
       "braille-token-gateway": "https://github.com/dirtious15/braille-token-gateway",
       "d3rti-umbrella-fx": "https://github.com/dirtious15/d3rti-umbrella-fx",
       "mora-door-v2": "https://github.com/dirtious15/mora-door-v2",
+      "moneyprinter-v2": "https://github.com/FujiwaraChoki/MoneyPrinterV2",
       "polar-os": "https://github.com/dirtious15/polar-os",
     };
 

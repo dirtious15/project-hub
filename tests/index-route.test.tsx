@@ -16,7 +16,7 @@ describe("IndexRoute", () => {
 
     expect(screen.getByRole("heading", { name: "Project Hub", level: 1 })).toBeInTheDocument();
     expect(screen.queryByText(/your work, clearly organized/i)).not.toBeInTheDocument();
-    expect(screen.getByText("11 projects")).toBeInTheDocument();
+    expect(screen.getByText("12 projects")).toBeInTheDocument();
     const explorer = screen.getByRole("navigation", { name: "Project explorer" });
     expect(within(explorer).getByRole("link", { name: /Project Hub/ })).toHaveAttribute(
       "href",
@@ -37,7 +37,7 @@ describe("IndexRoute", () => {
           .map((link) => link.getAttribute("href"))
           .filter((href) => href?.startsWith("/projects/")),
       ).size,
-    ).toBe(11);
+    ).toBe(12);
   });
 
   it("narrows projects by search and restores them when cleared", () => {
@@ -55,7 +55,7 @@ describe("IndexRoute", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
 
-    expect(screen.getByText("11 projects")).toBeInTheDocument();
+    expect(screen.getByText("12 projects")).toBeInTheDocument();
     expect(search).toHaveValue("");
     expect(window.location.search).toBe("");
   });
@@ -98,7 +98,7 @@ describe("IndexRoute", () => {
 
     const explorer = screen.getByRole("navigation", { name: "Project explorer" });
     const projectLinks = within(explorer).getAllByRole("link");
-    expect(projectLinks).toHaveLength(11);
+    expect(projectLinks).toHaveLength(12);
     expect(projectLinks[0]).toHaveAttribute("aria-current", "true");
 
     const preview = screen.getByRole("article", { name: "Project preview" });
