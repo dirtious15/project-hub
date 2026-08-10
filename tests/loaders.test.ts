@@ -32,19 +32,21 @@ describe("project detail loaders", () => {
       "mora-door-v2": "https://github.com/dirtious15/mora-door-v2",
       "moneyprinter-v2": "https://github.com/FujiwaraChoki/MoneyPrinterV2",
       "polar-os": "https://github.com/dirtious15/polar-os",
+      "project-hub": "https://github.com/dirtious15/project-hub",
     };
 
     for (const { slug } of projects) {
       const detail = await loadProjectDetail(slug);
       const links = detail?.links ?? [];
+      const repositoryLinks = links.filter(({ kind }) => kind === "repository");
       const expectedRepository = expectedRepositories[slug];
 
       if (expectedRepository === undefined) {
-        expect(links, `${slug} should not invent links`).toEqual([]);
+        expect(repositoryLinks, `${slug} should not invent a repository`).toEqual([]);
         continue;
       }
 
-      expect(links, `${slug} should expose its verified origin`).toEqual([
+      expect(repositoryLinks, `${slug} should expose its verified origin`).toEqual([
         {
           label: "Repository",
           href: expectedRepository,
@@ -55,4 +57,15 @@ describe("project detail loaders", () => {
       expect(expectedRepository).not.toMatch(/^file:/);
     }
   });
+
+  it("exposes the verified Project Hub launch URL", async () => {
+    const detail = await loadProjectDetail("project-hub");
+
+    expect(detail?.links).toContainEqual({
+      label: "Launch",
+      href: "https://project-hub-topaz-one.vercel.app",
+      kind: "launch",
+    });
+  });
+
 });

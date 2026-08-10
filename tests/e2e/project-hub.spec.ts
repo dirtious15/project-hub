@@ -37,8 +37,21 @@ test("direct-loads a project detail URL", async ({ page }) => {
   await page.goto("/projects/project-hub");
 
   await expect(page.getByRole("heading", { name: "Project Hub", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Repository" })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Project links" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Launch" })).toHaveAttribute(
+    "href",
+    "https://project-hub-topaz-one.vercel.app",
+  );
+  await expect(page.getByRole("link", { name: "Repository" })).toHaveAttribute(
+    "href",
+    "https://github.com/dirtious15/project-hub",
+  );
+  const catalogImage = page.getByRole("img", {
+    name: /Project Hub catalog showing featured projects/i,
+  });
+  await expect(catalogImage).toBeVisible();
+  await expect.poll(() =>
+    catalogImage.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+  ).toBeGreaterThan(0);
 });
 
 test("recovers from an unknown project slug", async ({ page }) => {

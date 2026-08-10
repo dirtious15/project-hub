@@ -36,17 +36,26 @@ afterEach(() => {
 });
 
 describe("application routing", () => {
-  it("renders a project without inventing unavailable links", async () => {
+  it("renders verified Project Hub media and links", async () => {
     window.history.replaceState(null, "", "/projects/project-hub");
 
     render(<App />);
 
     expect(screen.getByRole("status")).toHaveTextContent(/loading/i);
     expect(await screen.findByRole("heading", { name: "Project Hub" })).toBeVisible();
-    expect(screen.queryByRole("link", { name: "Repository" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Launch" })).toHaveAttribute(
+      "href",
+      "https://project-hub-topaz-one.vercel.app",
+    );
+    expect(screen.getByRole("link", { name: "Repository" })).toHaveAttribute(
+      "href",
+      "https://github.com/dirtious15/project-hub",
+    );
     expect(
-      screen.queryByRole("navigation", { name: "Project links" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("img", {
+        name: /Project Hub catalog showing featured projects/i,
+      }),
+    ).toHaveAttribute("src", "/media/project-hub/catalog.png");
   });
 
   it("renders the not-found view for unknown routes", () => {

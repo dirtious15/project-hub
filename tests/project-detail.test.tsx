@@ -65,10 +65,10 @@ describe("ProjectDetailView", () => {
     );
 
     expect(screen.getByRole("region", { name: "Project media" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Project index" })).toHaveAttribute(
-      "src",
-      "/project-hub.png",
-    );
+    const media = screen.getByRole("img", { name: "Project index" });
+    expect(media).toHaveAttribute("src", "/project-hub.png");
+    expect(media).toHaveAttribute("loading", "lazy");
+    expect(media).toHaveAttribute("decoding", "async");
     expect(screen.getByText("Index view")).toBeInTheDocument();
   });
 

@@ -71,7 +71,7 @@ export function ProjectDetailView({ summary, detail, onNavigate }: ProjectDetail
             <div className="media-grid">
               {detail.media.map((item) => (
                 <figure key={item.src}>
-                  <img src={item.src} alt={item.alt} />
+                  <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
                   {item.caption && <figcaption>{item.caption}</figcaption>}
                 </figure>
               ))}

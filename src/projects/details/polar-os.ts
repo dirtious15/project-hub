@@ -6,7 +6,18 @@ const detail: ProjectDetail = {
     "Polar OS turns venue schematics and placed equipment into coordinated live-event production plans.",
     "It calculates cable runs, looms, couplers, bills of materials, truck packs, and printable pull sheets.",
   ],
-  media: [],
+  media: [
+    {
+      src: "/media/polar-os/workspace.png",
+      alt: "Polar OS event workspace showing production events and planning controls",
+      caption: "The event workspace used to open, create, share, and export production plans.",
+    },
+    {
+      src: "/media/polar-os/power-distribution.png",
+      alt: "Polar OS power distribution schematic for Wobbleland 2026",
+      caption: "A generated power and signal distribution plan for a live production event.",
+    },
+  ],
   links: [
     {
       label: "Repository",
